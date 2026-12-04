@@ -1,5 +1,5 @@
-using Application.Rooms.Services.Abstract;
-using Application.Rooms.Services.Implementation;
+using System.Reflection;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Application;
@@ -8,6 +8,10 @@ public static class ConfigureApplicationServices
 {
     public static void AddApplicationServices(this IServiceCollection services)
     {
-        services.AddScoped<IRoomService, RoomService>();
+        var assembly = Assembly.GetExecutingAssembly();
+        
+        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
+        
+        services.AddValidatorsFromAssembly(assembly);
     }
 }
