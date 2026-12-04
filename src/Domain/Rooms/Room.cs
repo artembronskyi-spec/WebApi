@@ -2,7 +2,7 @@ namespace Domain.Rooms;
 
 public class Room
 {
-    public Guid Id { get; }
+    public RoomId Id { get; }
     public string Number { get; private set; }
     public decimal PricePerNight { get; private set; }
     public bool IsAvailable { get; private set; }
@@ -10,7 +10,7 @@ public class Room
     public RoomType Type { get; private set; }
     public DateTime CreatedAt { get; }
 
-    private Room(Guid id, string number, decimal pricePerNight, bool isAvailable, int floor, RoomType type, DateTime createdAt)
+    private Room(RoomId id, string number, decimal pricePerNight, bool isAvailable, int floor, RoomType type, DateTime createdAt)
     {
         Id = id;
         Number = number;
@@ -21,18 +21,18 @@ public class Room
         CreatedAt = createdAt;
     }
 
-    public static Room New(string number, decimal pricePerNight, int floor, RoomType type)
-    {
-        return new Room(
-            Guid.NewGuid(),
-            number,
-            pricePerNight,
-            true,
-            floor,
-            type,
-            DateTime.UtcNow
-        );
-    }
+    public static Room New(RoomId id, string number, decimal pricePerNight, int floor, RoomType type)
+{
+    return new Room(
+        id, 
+        number,
+        pricePerNight,
+        true,
+        floor,
+        type,
+        DateTime.UtcNow
+    );
+}
 
     public void UpdateDetails(string number, decimal pricePerNight, bool isAvailable, int floor, RoomType type)
     {
