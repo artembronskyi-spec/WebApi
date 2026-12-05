@@ -1,17 +1,19 @@
-﻿using Api.Dtos;
-using Application.Rooms.Services.Abstract;
+using Api.Dtos;
+using Application.Common.Interfaces.Queries;
+using Application.Rooms.Commands;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
 
 [Route("rooms")]
 [ApiController]
-public class RoomsController(IRoomService roomService) : ControllerBase
+public class RoomsController(ISender sender, IRoomQueries roomQueries) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<RoomDto>>> GetRooms(CancellationToken cancellationToken)
     {
-        var rooms = await roomService.GetRooms(cancellationToken);
+        var rooms = await roomQueries.GetAll(cancellationToken);
         var dtos = rooms.Select(RoomDto.FromDomainModel).ToList();
         return Ok(dtos);
     }
@@ -19,7 +21,7 @@ public class RoomsController(IRoomService roomService) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<RoomDto>> GetRoom(Guid id, CancellationToken cancellationToken)
     {
-        var room = await roomService.GetRoom(id, cancellationToken);
+        var room = await roomQueries.GetById(id, cancellationToken);
         if (room is null)
         {
             return NotFound();
@@ -35,7 +37,13 @@ public class RoomsController(IRoomService roomService) : ControllerBase
     {
         try
         {
-            var room = await roomService.Add(request.Number, request.PricePerNight, request.Floor, request.Type, cancellationToken);
+            var room = await sender.Send(new CreateRoomCommand
+            {
+                Number = request.Number,
+                PricePerNight = request.PricePerNight,
+                Floor = request.Floor,
+                Type = request.Type
+            }, cancellationToken);
             var dto = RoomDto.FromDomainModel(room);
             return CreatedAtAction(nameof(GetRoom), new { id = dto.Id }, dto);
         }
@@ -53,7 +61,15 @@ public class RoomsController(IRoomService roomService) : ControllerBase
     {
         try
         {
-            var updatedRoom = await roomService.Update(id, request.Number, request.PricePerNight, request.IsAvailable, request.Floor, request.Type, cancellationToken);
+            var updatedRoom = await sender.Send(new UpdateRoomCommand
+            {
+                Id = id,
+                Number = request.Number,
+                PricePerNight = request.PricePerNight,
+                IsAvailable = request.IsAvailable,
+                Floor = request.Floor,
+                Type = request.Type
+            }, cancellationToken);
             if (updatedRoom is null)
             {
                 return NotFound();
@@ -70,7 +86,7 @@ public class RoomsController(IRoomService roomService) : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteRoom(Guid id, CancellationToken cancellationToken)
     {
-        var deleted = await roomService.Delete(id, cancellationToken);
+        var deleted = await sender.Send(new DeleteRoomCommand(id), cancellationToken);
         if (!deleted)
         {
             return NotFound();
