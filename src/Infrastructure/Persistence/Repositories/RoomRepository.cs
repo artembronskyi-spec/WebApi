@@ -1,25 +1,30 @@
-﻿using Application.Common.Interfaces;
+﻿using Application.Common.Interfaces.Queries;
+using Application.Common.Interfaces.Repositories;
 using Domain.Rooms;
 using Microsoft.EntityFrameworkCore;
+using LanguageExt;
 
 namespace Infrastructure.Persistence.Repositories;
 
-public class RoomRepository(ApplicationDbContext context) : IRoomRepository
+public class RoomRepository(ApplicationDbContext context) : IRoomRepository, IRoomQueries
 {
     public async Task<IReadOnlyList<Room>> GetAll(CancellationToken cancellationToken)
     {
-        return await context.Rooms.ToListAsync(cancellationToken);
+        // Додано AsNoTracking() для оптимізації читання
+        return await context.Rooms.AsNoTracking().ToListAsync(cancellationToken);
     }
 
-    public async Task<Room?> GetById(Guid id, CancellationToken cancellationToken)
-    {
-        return await context.Rooms.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-    }
+    public async Task<Option<Room>> GetById(RoomId id, CancellationToken cancellationToken)
+{
+    var entity = await context.Rooms.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    return entity ?? Option<Room>.None;
+}
 
-    public async Task<Room?> GetByNumber(string number, CancellationToken cancellationToken)
-    {
-        return await context.Rooms.FirstOrDefaultAsync(x => x.Number.ToLower() == number.ToLower(), cancellationToken);
-    }
+    public async Task<Option<Room>> GetByNumber(string number, CancellationToken cancellationToken)
+{
+    var entity = await context.Rooms.FirstOrDefaultAsync(x => x.Number.ToLower() == number.ToLower(), cancellationToken);
+    return entity ?? Option<Room>.None;
+}
 
     public async Task<Room> Add(Room room, CancellationToken cancellationToken)
     {

@@ -11,6 +11,9 @@ public class RoomsConfiguration : IEntityTypeConfiguration<Room>
     {
         builder.HasKey(x => x.Id);
 
+        builder.Property(x => x.Id)
+            .HasConversion(id => id.Value, value => new RoomId(value));
+
         builder.Property(x => x.Number)
             .HasColumnType("varchar(50)")
             .IsRequired();

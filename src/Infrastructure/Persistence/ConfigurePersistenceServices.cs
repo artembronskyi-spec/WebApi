@@ -1,4 +1,5 @@
-﻿using Application.Common.Interfaces;
+﻿using Application.Common.Interfaces.Queries;
+using Application.Common.Interfaces.Repositories;
 using Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -36,5 +37,6 @@ public static class ConfigurePersistenceServices
     {
         services.AddScoped<RoomRepository>();
         services.AddScoped<IRoomRepository>(provider => provider.GetRequiredService<RoomRepository>());
+        services.AddScoped<IRoomQueries>(provider => provider.GetRequiredService<RoomRepository>());
     }
 }
