@@ -1,6 +1,8 @@
 using Api.Dtos;
+using Api.Modules.Errors;
 using Application.Common.Interfaces.Queries;
 using Application.Rooms.Commands;
+using Domain.Rooms;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,13 +23,11 @@ public class RoomsController(ISender sender, IRoomQueries roomQueries) : Control
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<RoomDto>> GetRoom(Guid id, CancellationToken cancellationToken)
     {
-        var room = await roomQueries.GetById(id, cancellationToken);
-        if (room is null)
-        {
-            return NotFound();
-        }
+        var roomOption = await roomQueries.GetById(new RoomId(id), cancellationToken);
 
-        return Ok(RoomDto.FromDomainModel(room));
+        return roomOption.Match<ActionResult<RoomDto>>(
+            Some: room => Ok(RoomDto.FromDomainModel(room)),
+            None: () => NotFound());
     }
 
     [HttpPost]
@@ -35,22 +35,21 @@ public class RoomsController(ISender sender, IRoomQueries roomQueries) : Control
         [FromBody] CreateRoomDto request,
         CancellationToken cancellationToken)
     {
-        try
+        var result = await sender.Send(new CreateRoomCommand
         {
-            var room = await sender.Send(new CreateRoomCommand
+            Number = request.Number,
+            PricePerNight = request.PricePerNight,
+            Floor = request.Floor,
+            Type = request.Type
+        }, cancellationToken);
+
+        return result.Match<ActionResult<RoomDto>>(
+            Right: room =>
             {
-                Number = request.Number,
-                PricePerNight = request.PricePerNight,
-                Floor = request.Floor,
-                Type = request.Type
-            }, cancellationToken);
-            var dto = RoomDto.FromDomainModel(room);
-            return CreatedAtAction(nameof(GetRoom), new { id = dto.Id }, dto);
-        }
-        catch (ArgumentException exception)
-        {
-            return Conflict(exception.Message);
-        }
+                var dto = RoomDto.FromDomainModel(room);
+                return CreatedAtAction(nameof(GetRoom), new { id = dto.Id }, dto);
+            },
+            Left: exception => exception.ToProblemDetails());
     }
 
     [HttpPut("{id:guid}")]
@@ -59,39 +58,28 @@ public class RoomsController(ISender sender, IRoomQueries roomQueries) : Control
         [FromBody] UpdateRoomDto request,
         CancellationToken cancellationToken)
     {
-        try
+        var result = await sender.Send(new UpdateRoomCommand
         {
-            var updatedRoom = await sender.Send(new UpdateRoomCommand
-            {
-                Id = id,
-                Number = request.Number,
-                PricePerNight = request.PricePerNight,
-                IsAvailable = request.IsAvailable,
-                Floor = request.Floor,
-                Type = request.Type
-            }, cancellationToken);
-            if (updatedRoom is null)
-            {
-                return NotFound();
-            }
+            Id = new RoomId(id),
+            Number = request.Number,
+            PricePerNight = request.PricePerNight,
+            IsAvailable = request.IsAvailable,
+            Floor = request.Floor,
+            Type = request.Type
+        }, cancellationToken);
 
-            return Ok(RoomDto.FromDomainModel(updatedRoom));
-        }
-        catch (ArgumentException exception)
-        {
-            return Conflict(exception.Message);
-        }
+        return result.Match<ActionResult<RoomDto>>(
+            Right: room => Ok(RoomDto.FromDomainModel(room)),
+            Left: exception => exception.ToProblemDetails());
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteRoom(Guid id, CancellationToken cancellationToken)
     {
-        var deleted = await sender.Send(new DeleteRoomCommand(id), cancellationToken);
-        if (!deleted)
-        {
-            return NotFound();
-        }
+        var result = await sender.Send(new DeleteRoomCommand(new RoomId(id)), cancellationToken);
 
-        return NoContent();
+        return result.Match<IActionResult>(
+            Right: _ => NoContent(),
+            Left: exception => exception.ToProblemDetails());
     }
 }
