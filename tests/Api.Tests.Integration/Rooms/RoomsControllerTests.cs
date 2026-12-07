@@ -112,4 +112,83 @@ public class RoomsControllerTests : BaseIntegrationTest, IAsyncLifetime
         var count = await Context.Rooms.CountAsync();
         count.Should().Be(1);
     }
+
+    [Fact]
+    public async Task ShouldUpdateRoom()
+    {
+        // Arrange
+        var request = new UpdateRoomDto(
+            Number: _thirdTestRoom.Number,
+            PricePerNight: _thirdTestRoom.PricePerNight,
+            IsAvailable: false,
+            Floor: _thirdTestRoom.Floor,
+            Type: _thirdTestRoom.Type);
+
+        // Act
+        var response = await Client.PutAsJsonAsync(_updateRoomRoute, request);
+
+        // Assert
+        response.IsSuccessStatusCode.Should().BeTrue();
+        var responseDto = await response.Content.ReadFromJsonAsync<RoomDto>();
+        responseDto.Should().NotBeNull();
+
+        var dbRoom = await Context.Rooms.FirstOrDefaultAsync(x => x.Id == _secondTestRoom.Id);
+        dbRoom.Should().NotBeNull();
+        dbRoom!.Number.Should().Be(_thirdTestRoom.Number);
+        dbRoom.PricePerNight.Should().Be(_thirdTestRoom.PricePerNight);
+        dbRoom.IsAvailable.Should().BeFalse();
+        dbRoom.Floor.Should().Be(_thirdTestRoom.Floor);
+        dbRoom.Type.Should().Be(_thirdTestRoom.Type);
+    }
+
+    [Fact]
+    public async Task ShouldNotUpdateRoomBecauseNotFound()
+    {
+        // Arrange
+        var nonExistentRoute = $"rooms/{Guid.NewGuid()}";
+        var request = new UpdateRoomDto(
+            Number: _thirdTestRoom.Number,
+            PricePerNight: _thirdTestRoom.PricePerNight,
+            IsAvailable: true,
+            Floor: _thirdTestRoom.Floor,
+            Type: _thirdTestRoom.Type);
+
+        // Act
+        var response = await Client.PutAsJsonAsync(nonExistentRoute, request);
+
+        // Assert
+        response.IsSuccessStatusCode.Should().BeFalse();
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task ShouldDeleteRoom()
+    {
+        // Act
+        var response = await Client.DeleteAsync(_deleteRoomRoute);
+
+        // Assert
+        response.IsSuccessStatusCode.Should().BeTrue();
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var exists = await Context.Rooms.AnyAsync(x => x.Id == _secondTestRoom.Id);
+        exists.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ShouldNotDeleteRoomBecauseNotFound()
+    {
+        // Arrange
+        var nonExistentRoute = $"rooms/{Guid.NewGuid()}";
+
+        // Act
+        var response = await Client.DeleteAsync(nonExistentRoute);
+
+        // Assert
+        response.IsSuccessStatusCode.Should().BeFalse();
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+        var count = await Context.Rooms.CountAsync();
+        count.Should().Be(1);
+    }
 }
