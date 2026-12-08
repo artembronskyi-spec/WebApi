@@ -9,4 +9,5 @@ public record UpdateRoomDto(
     bool IsAvailable,
     int Floor,
     RoomType Type,
-    IReadOnlyList<Guid>? AmenityIds = null);
+    IReadOnlyList<Guid>? AmenityIds = null,
+    RoomAttributes? Attributes = null);
