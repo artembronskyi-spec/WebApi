@@ -8,4 +8,5 @@ public record UpdateRoomDto(
     decimal PricePerNight,
     bool IsAvailable,
     int Floor,
-    RoomType Type);
+    RoomType Type,
+    IReadOnlyList<Guid>? AmenityIds = null);

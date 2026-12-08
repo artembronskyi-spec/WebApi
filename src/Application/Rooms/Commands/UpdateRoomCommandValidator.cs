@@ -11,19 +11,24 @@ public class UpdateRoomCommandValidator : AbstractValidator<UpdateRoomCommand>
 
         RuleFor(x => x.Number)
             .NotEmpty()
-            .MaximumLength(50);
+            .MinimumLength(3)
+            .MaximumLength(255);
 
         RuleFor(x => x.Description)
             .NotEmpty()
+            .MinimumLength(3)
             .MaximumLength(500);
 
         RuleFor(x => x.PricePerNight)
-            .InclusiveBetween(0.01m, 1_000_000m);
+            .GreaterThan(0);
 
         RuleFor(x => x.Floor)
             .GreaterThan(0);
 
         RuleFor(x => x.Type)
             .IsInEnum();
+
+        RuleForEach(x => x.AmenityIds)
+            .NotEmpty();
     }
 }

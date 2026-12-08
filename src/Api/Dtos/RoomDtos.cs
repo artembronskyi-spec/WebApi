@@ -21,4 +21,5 @@ public record CreateRoomDto(
     string Description,
     decimal PricePerNight,
     int Floor,
-    RoomType Type);
+    RoomType Type,
+    IReadOnlyList<Guid>? AmenityIds = null);

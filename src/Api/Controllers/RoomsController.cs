@@ -41,7 +41,8 @@ public class RoomsController(ISender sender, IRoomQueries roomQueries) : Control
             Description = request.Description,
             PricePerNight = request.PricePerNight,
             Floor = request.Floor,
-            Type = request.Type
+            Type = request.Type,
+            AmenityIds = request.AmenityIds?.ToList() ?? []
         }, cancellationToken);
 
         return result.Match<ActionResult<RoomDto>>(
@@ -61,13 +62,14 @@ public class RoomsController(ISender sender, IRoomQueries roomQueries) : Control
     {
         var result = await sender.Send(new UpdateRoomCommand
         {
-            Id = new RoomId(id),
+            Id = id,
             Number = request.Number,
             Description = request.Description,
             PricePerNight = request.PricePerNight,
             IsAvailable = request.IsAvailable,
             Floor = request.Floor,
-            Type = request.Type
+            Type = request.Type,
+            AmenityIds = request.AmenityIds?.ToList() ?? []
         }, cancellationToken);
 
         return result.Match<ActionResult<RoomDto>>(

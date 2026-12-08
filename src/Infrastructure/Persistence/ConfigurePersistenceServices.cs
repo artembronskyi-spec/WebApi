@@ -38,5 +38,8 @@ public static class ConfigurePersistenceServices
         services.AddScoped<RoomRepository>();
         services.AddScoped<IRoomRepository>(provider => provider.GetRequiredService<RoomRepository>());
         services.AddScoped<IRoomQueries>(provider => provider.GetRequiredService<RoomRepository>());
+
+        services.AddScoped<AmenityRepository>();
+        services.AddScoped<IAmenityRepository>(provider => provider.GetRequiredService<AmenityRepository>());
     }
 }
