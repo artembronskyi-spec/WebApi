@@ -41,5 +41,6 @@ public static class ConfigurePersistenceServices
 
         services.AddScoped<AmenityRepository>();
         services.AddScoped<IAmenityRepository>(provider => provider.GetRequiredService<AmenityRepository>());
+        services.AddScoped<IAmenityQueries>(provider => provider.GetRequiredService<AmenityRepository>());
     }
 }

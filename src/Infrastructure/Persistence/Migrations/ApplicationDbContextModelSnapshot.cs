@@ -22,10 +22,124 @@ namespace Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Amenities.Amenity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_amenities");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_amenities_name");
+
+                    b.ToTable("amenities", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Bookings.Booking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CheckInDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("check_in_date");
+
+                    b.Property<DateTime>("CheckOutDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("check_out_date");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("GuestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guest_id");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("room_id");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total_price");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bookings");
+
+                    b.HasIndex("GuestId")
+                        .HasDatabaseName("ix_bookings_guest_id");
+
+                    b.HasIndex("RoomId")
+                        .HasDatabaseName("ix_bookings_room_id");
+
+                    b.ToTable("bookings", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Guests.Guest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("full_name");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("phone");
+
+                    b.HasKey("Id")
+                        .HasName("pk_guests");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guests_email");
+
+                    b.ToTable("guests", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Rooms.Room", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -34,6 +148,11 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("description");
 
                     b.Property<int>("Floor")
                         .HasColumnType("integer")
@@ -57,6 +176,10 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(50)")
                         .HasColumnName("type");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
                     b.HasKey("Id")
                         .HasName("pk_rooms");
 
@@ -65,6 +188,152 @@ namespace Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_rooms_number");
 
                     b.ToTable("rooms", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Rooms.RoomAmenity", b =>
+                {
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("room_id");
+
+                    b.Property<Guid>("AmenityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("amenity_id");
+
+                    b.HasKey("RoomId", "AmenityId")
+                        .HasName("pk_room_amenities");
+
+                    b.HasIndex("AmenityId")
+                        .HasDatabaseName("ix_room_amenities_amenity_id");
+
+                    b.ToTable("room_amenities", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Rooms.RoomImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("original_name");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("room_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_room_images");
+
+                    b.HasIndex("RoomId")
+                        .HasDatabaseName("ix_room_images_room_id");
+
+                    b.ToTable("room_images", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Bookings.Booking", b =>
+                {
+                    b.HasOne("Domain.Guests.Guest", "Guest")
+                        .WithMany("Bookings")
+                        .HasForeignKey("GuestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_guests_guest_id");
+
+                    b.HasOne("Domain.Rooms.Room", "Room")
+                        .WithMany("Bookings")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_rooms_room_id");
+
+                    b.Navigation("Guest");
+
+                    b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("Domain.Rooms.Room", b =>
+                {
+                    b.OwnsOne("Domain.Rooms.RoomAttributes", "Attributes", b1 =>
+                        {
+                            b1.Property<Guid>("RoomId");
+
+                            b1.Property<string>("BedType");
+
+                            b1.Property<string>("Notes");
+
+                            b1.Property<string>("ViewType");
+
+                            b1.HasKey("RoomId");
+
+                            b1.ToTable("rooms");
+
+                            b1
+                                .ToJson("attributes")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RoomId")
+                                .HasConstraintName("fk_rooms_rooms_id");
+                        });
+
+                    b.Navigation("Attributes")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Rooms.RoomAmenity", b =>
+                {
+                    b.HasOne("Domain.Amenities.Amenity", "Amenity")
+                        .WithMany("Rooms")
+                        .HasForeignKey("AmenityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_room_amenities_amenities_amenity_id");
+
+                    b.HasOne("Domain.Rooms.Room", "Room")
+                        .WithMany("Amenities")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_room_amenities_rooms_room_id");
+
+                    b.Navigation("Amenity");
+
+                    b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("Domain.Rooms.RoomImage", b =>
+                {
+                    b.HasOne("Domain.Rooms.Room", "Room")
+                        .WithMany("Images")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_room_images_rooms_room_id");
+
+                    b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("Domain.Amenities.Amenity", b =>
+                {
+                    b.Navigation("Rooms");
+                });
+
+            modelBuilder.Entity("Domain.Guests.Guest", b =>
+                {
+                    b.Navigation("Bookings");
+                });
+
+            modelBuilder.Entity("Domain.Rooms.Room", b =>
+                {
+                    b.Navigation("Amenities");
+
+                    b.Navigation("Bookings");
+
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }

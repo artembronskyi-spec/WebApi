@@ -1,3 +1,4 @@
+using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
 using Domain.Amenities;
 using LanguageExt;
@@ -5,21 +6,31 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Repositories;
 
-public class AmenityRepository(ApplicationDbContext context) : IAmenityRepository
+public class AmenityRepository(ApplicationDbContext context) : IAmenityRepository, IAmenityQueries
 {
-    public async Task<Amenity> AddAsync(Amenity amenity, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Amenity>> GetAllAsync(CancellationToken cancellationToken)
     {
-        await context.Amenities.AddAsync(amenity, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
-        return amenity;
+        return await context.Amenities
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Option<Amenity>> GetByIdAsync(AmenityId id, CancellationToken cancellationToken)
+    {
+        var entity = await context.Amenities
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        return entity ?? Option<Amenity>.None;
     }
 
     public async Task<Option<Amenity>> GetByNameAsync(string name, CancellationToken cancellationToken)
     {
-        var amenity = await context.Amenities
-            .FirstOrDefaultAsync(a => a.Name.ToLower() == name.ToLower(), cancellationToken);
+        var entity = await context.Amenities
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Name.ToLower() == name.ToLower(), cancellationToken);
 
-        return amenity ?? Option<Amenity>.None;
+        return entity ?? Option<Amenity>.None;
     }
 
     public async Task<IReadOnlyList<Amenity>> GetByIdsAsync(
@@ -27,7 +38,14 @@ public class AmenityRepository(ApplicationDbContext context) : IAmenityRepositor
         CancellationToken cancellationToken)
     {
         return await context.Amenities
-            .Where(a => ids.Contains(a.Id))
+            .Where(x => ids.Contains(x.Id))
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Amenity> AddAsync(Amenity amenity, CancellationToken cancellationToken)
+    {
+        await context.Amenities.AddAsync(amenity, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+        return amenity;
     }
 }

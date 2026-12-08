@@ -1,10 +1,9 @@
-﻿using Application.Common.Interfaces.Queries;
+﻿using Application.Common.Interfaces;
+using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
 using Domain.Rooms;
-using Microsoft.EntityFrameworkCore;
 using LanguageExt;
-using Application.Common.Interfaces;
-using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Repositories;
 
@@ -12,21 +11,34 @@ public class RoomRepository(ApplicationDbContext context) : IRoomRepository, IRo
 {
     public async Task<IReadOnlyList<Room>> GetAllAsync(CancellationToken cancellationToken)
     {
-        // Додано AsNoTracking() для оптимізації читання
-        return await context.Rooms.AsNoTracking().ToListAsync(cancellationToken);
+        return await context.Rooms
+            .Include(x => x.Amenities)
+                .ThenInclude(x => x.Amenity)
+            .Include(x => x.Images)
+            .AsSplitQuery()
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<Option<Room>> GetByIdAsync(RoomId id, CancellationToken cancellationToken)
-{
-    var entity = await context.Rooms.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-    return entity ?? Option<Room>.None;
-}
+    {
+        var entity = await context.Rooms
+            .Include(x => x.Amenities)
+                .ThenInclude(x => x.Amenity)
+            .Include(x => x.Images)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        return entity ?? Option<Room>.None;
+    }
 
     public async Task<Option<Room>> GetByNumberAsync(string number, CancellationToken cancellationToken)
-{
-    var entity = await context.Rooms.FirstOrDefaultAsync(x => x.Number.ToLower() == number.ToLower(), cancellationToken);
-    return entity ?? Option<Room>.None;
-}
+    {
+        var entity = await context.Rooms
+            .FirstOrDefaultAsync(x => x.Number.ToLower() == number.ToLower(), cancellationToken);
+
+        return entity ?? Option<Room>.None;
+    }
 
     public async Task<Room> AddAsync(Room room, CancellationToken cancellationToken)
     {
@@ -71,19 +83,6 @@ public class RoomRepository(ApplicationDbContext context) : IRoomRepository, IRo
     public async Task<IApplicationTransaction> BeginTransactionAsync(CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-        return new EfApplicationTransaction(transaction);
-    }
-
-    private sealed class EfApplicationTransaction(IDbContextTransaction transaction)
-        : IApplicationTransaction
-    {
-        public Task CommitAsync(CancellationToken cancellationToken) =>
-            transaction.CommitAsync(cancellationToken);
-
-        public Task RollbackAsync(CancellationToken cancellationToken) =>
-            transaction.RollbackAsync(cancellationToken);
-
-        public ValueTask DisposeAsync() =>
-            transaction.DisposeAsync();
+        return new ApplicationTransaction(transaction);
     }
 }
