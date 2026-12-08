@@ -95,15 +95,15 @@ public class RoomsController(
     }
 
     [HttpDelete("{id:guid}")]
-    public async Task<ActionResult<RoomDto>> Delete(
+    public async Task<IActionResult> Delete(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
     {
         var command = new DeleteRoomCommand(new RoomId(id));
         var result = await sender.Send(command, cancellationToken);
 
-        return result.Match<ActionResult<RoomDto>>(
-            Right: r => RoomDto.FromDomainModel(r),
+        return result.Match<IActionResult>(
+            Right: _ => NoContent(),
             Left: e => e.ToObjectResult());
     }
 
