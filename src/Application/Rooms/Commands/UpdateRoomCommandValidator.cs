@@ -13,6 +13,10 @@ public class UpdateRoomCommandValidator : AbstractValidator<UpdateRoomCommand>
             .NotEmpty()
             .MaximumLength(50);
 
+        RuleFor(x => x.Description)
+            .NotEmpty()
+            .MaximumLength(500);
+
         RuleFor(x => x.PricePerNight)
             .InclusiveBetween(0.01m, 1_000_000m);
 

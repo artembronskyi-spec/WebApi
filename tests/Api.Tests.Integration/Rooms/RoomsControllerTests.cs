@@ -51,6 +51,7 @@ public class RoomsControllerTests : BaseIntegrationTest, IAsyncLifetime
         // Arrange
         var request = new CreateRoomDto(
             Number: _firstTestRoom.Number,
+            Description: _firstTestRoom.Description,
             PricePerNight: _firstTestRoom.PricePerNight,
             Floor: _firstTestRoom.Floor,
             Type: _firstTestRoom.Type);
@@ -77,6 +78,7 @@ public class RoomsControllerTests : BaseIntegrationTest, IAsyncLifetime
         // Arrange
         var request = new CreateRoomDto(
             Number: _secondTestRoom.Number,
+            Description: _secondTestRoom.Description,
             PricePerNight: _firstTestRoom.PricePerNight,
             Floor: _firstTestRoom.Floor,
             Type: _firstTestRoom.Type);
@@ -98,6 +100,7 @@ public class RoomsControllerTests : BaseIntegrationTest, IAsyncLifetime
         // Arrange
         var request = new CreateRoomDto(
             Number: string.Empty,
+            Description: string.Empty,
             PricePerNight: -100m,
             Floor: 0,
             Type: _firstTestRoom.Type);
@@ -119,6 +122,7 @@ public class RoomsControllerTests : BaseIntegrationTest, IAsyncLifetime
         // Arrange
         var request = new UpdateRoomDto(
             Number: _thirdTestRoom.Number,
+            Description: _thirdTestRoom.Description,
             PricePerNight: _thirdTestRoom.PricePerNight,
             IsAvailable: false,
             Floor: _thirdTestRoom.Floor,
@@ -148,6 +152,7 @@ public class RoomsControllerTests : BaseIntegrationTest, IAsyncLifetime
         var nonExistentRoute = $"rooms/{Guid.NewGuid()}";
         var request = new UpdateRoomDto(
             Number: _thirdTestRoom.Number,
+            Description: _thirdTestRoom.Description,
             PricePerNight: _thirdTestRoom.PricePerNight,
             IsAvailable: true,
             Floor: _thirdTestRoom.Floor,
@@ -190,5 +195,35 @@ public class RoomsControllerTests : BaseIntegrationTest, IAsyncLifetime
 
         var count = await Context.Rooms.CountAsync();
         count.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task ShouldNotUpdateRoomBecauseNumberAlreadyTaken()
+    {
+        // Arrange
+        await Context.Rooms.AddAsync(_firstTestRoom);
+        await Context.SaveChangesAsync();
+        Context.ChangeTracker.Clear();
+
+        var request = new UpdateRoomDto(
+            Number: _firstTestRoom.Number,
+            Description: _firstTestRoom.Description,
+            PricePerNight: _thirdTestRoom.PricePerNight,
+            IsAvailable: false,
+            Floor: _thirdTestRoom.Floor,
+            Type: _thirdTestRoom.Type);
+
+        // Act
+        var response = await Client.PutAsJsonAsync(_updateRoomRoute, request);
+
+        // Assert
+        response.IsSuccessStatusCode.Should().BeFalse();
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+
+        var firstDbRoom = await Context.Rooms.SingleAsync(x => x.Id == _firstTestRoom.Id);
+        firstDbRoom.Number.Should().Be(_firstTestRoom.Number);
+
+        var secondDbRoom = await Context.Rooms.SingleAsync(x => x.Id == _secondTestRoom.Id);
+        secondDbRoom.Number.Should().Be(_secondTestRoom.Number);
     }
 }

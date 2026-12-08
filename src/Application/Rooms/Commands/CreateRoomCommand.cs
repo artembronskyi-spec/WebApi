@@ -9,6 +9,7 @@ namespace Application.Rooms.Commands;
 public record CreateRoomCommand : IRequest<Either<RoomException, Room>>
 {
     public required string Number { get; init; }
+    public required string Description { get; init; }
     public required decimal PricePerNight { get; init; }
     public required int Floor { get; init; }
     public required RoomType Type { get; init; }
@@ -19,7 +20,7 @@ public class CreateRoomCommandHandler(IRoomRepository roomRepository)
 {
     public async Task<Either<RoomException, Room>> Handle(CreateRoomCommand request, CancellationToken cancellationToken)
     {
-        var existingRoom = await roomRepository.GetByNumber(request.Number, cancellationToken);
+        var existingRoom = await roomRepository.GetByNumberAsync(request.Number, cancellationToken);
         
    
         if (existingRoom.IsSome)
@@ -29,8 +30,14 @@ public class CreateRoomCommandHandler(IRoomRepository roomRepository)
         }
 
         var roomId = RoomId.New();
-        var room = Room.New(roomId, request.Number, request.PricePerNight, request.Floor, request.Type);
+        var room = Room.New(
+            roomId,
+            request.Number,
+            request.Description,
+            request.PricePerNight,
+            request.Floor,
+            request.Type);
         
-        return await roomRepository.Add(room, cancellationToken);
+        return await roomRepository.AddAsync(room, cancellationToken);
     }
 }

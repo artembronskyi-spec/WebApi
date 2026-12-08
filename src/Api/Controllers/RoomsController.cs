@@ -15,7 +15,7 @@ public class RoomsController(ISender sender, IRoomQueries roomQueries) : Control
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<RoomDto>>> GetRooms(CancellationToken cancellationToken)
     {
-        var rooms = await roomQueries.GetAll(cancellationToken);
+        var rooms = await roomQueries.GetAllAsync(cancellationToken);
         var dtos = rooms.Select(RoomDto.FromDomainModel).ToList();
         return Ok(dtos);
     }
@@ -23,7 +23,7 @@ public class RoomsController(ISender sender, IRoomQueries roomQueries) : Control
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<RoomDto>> GetRoom(Guid id, CancellationToken cancellationToken)
     {
-        var roomOption = await roomQueries.GetById(new RoomId(id), cancellationToken);
+        var roomOption = await roomQueries.GetByIdAsync(new RoomId(id), cancellationToken);
 
         return roomOption.Match<ActionResult<RoomDto>>(
             Some: room => Ok(RoomDto.FromDomainModel(room)),
@@ -38,6 +38,7 @@ public class RoomsController(ISender sender, IRoomQueries roomQueries) : Control
         var result = await sender.Send(new CreateRoomCommand
         {
             Number = request.Number,
+            Description = request.Description,
             PricePerNight = request.PricePerNight,
             Floor = request.Floor,
             Type = request.Type
@@ -62,6 +63,7 @@ public class RoomsController(ISender sender, IRoomQueries roomQueries) : Control
         {
             Id = new RoomId(id),
             Number = request.Number,
+            Description = request.Description,
             PricePerNight = request.PricePerNight,
             IsAvailable = request.IsAvailable,
             Floor = request.Floor,

@@ -5,6 +5,6 @@ namespace Application.Common.Interfaces.Queries;
 
 public interface IRoomQueries
 {
-    Task<IReadOnlyList<Room>> GetAll(CancellationToken cancellationToken);
-    Task<Option<Room>> GetById(RoomId id, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Room>> GetAllAsync(CancellationToken cancellationToken);
+    Task<Option<Room>> GetByIdAsync(RoomId id, CancellationToken cancellationToken);
 }

@@ -4,6 +4,7 @@ namespace Api.Dtos;
 
 public record UpdateRoomDto(
     string Number,
+    string Description,
     decimal PricePerNight,
     bool IsAvailable,
     int Floor,

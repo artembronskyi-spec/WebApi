@@ -13,12 +13,12 @@ public class DeleteRoomCommandHandler(IRoomRepository roomRepository)
 {
     public async Task<Either<RoomException, Room>> Handle(DeleteRoomCommand request, CancellationToken cancellationToken)
     {
-        var existingRoomOption = await roomRepository.GetById(request.Id, cancellationToken);
+        var existingRoomOption = await roomRepository.GetByIdAsync(request.Id, cancellationToken);
 
         return await existingRoomOption.Match<Task<Either<RoomException, Room>>>(
             Some: async room => 
             {
-                await roomRepository.Delete(room, cancellationToken);
+                await roomRepository.DeleteAsync(room, cancellationToken);
                 return room;
             },
             None: () => 
